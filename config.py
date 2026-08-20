@@ -58,9 +58,11 @@ class Config:
     # the honest upper bound.
     ekf_R_sigma: float = 0.10           # practitioner datasheet σ [m] (< true 0.12~0.45)
     ekf_Q_scale: float = 0.40           # practitioner process-σ = ekf_Q_scale * q0 (~q0/2.5)
-    # UWB anchors (DI-FME layout scaled to workspace)  [4,3]
-    anchors: tuple = ((1.0, 1.0, 0.0), (9.0, 1.0, 4.0),
-                      (9.0, 9.0, 0.0), (1.0, 9.0, 4.0))
+    # UWB anchors  [4,3] — woong(가제보 실험) 배치와 통일 (2026-08-20):
+    # 10x10 m, 높이 0/2.2 m 대각 교차. nodes/virtual_uwb_publisher.py 가
+    # 이 값을 단일 출처로 읽는다.
+    anchors: tuple = ((0.0, 0.0, 0.0), (0.0, 10.0, 2.2),
+                      (10.0, 10.0, 0.0), (10.0, 0.0, 2.2))
     # GEOMETRY v13 (2026-07-20): upper pair 5 m -> 3 m for deployability
     # (UIFM-SLAC field setup: 0/3 m). The flight geometry was shrunk to match
     # (rlenv/synth.py _ref: R0 3.0 -> 2.5 with w 0.30 -> 0.36 so the cruise
@@ -388,8 +390,12 @@ class Config:
     # always 3 types; train now matches, so the policy is never trained on a
     # disturbance class the paper does not evaluate). Its probability mass is
     # redistributed to the two disturbance classes.
-    scenario_types: tuple = ("nominal", "mass_step", "sustained_wind")
-    scenario_probs: tuple = (0.15, 0.45, 0.40)
+    # DK collision project (2026-08-20): 질량 증가(payload_multi, 누적 블록) +
+    # 바람(sustained_wind) + 수평 충격(impact, 다방향). 구 mass_step(단일 창
+    # 페이로드)은 코드에 남아 있으며 타입에 넣으면 그대로 동작한다.
+    scenario_types: tuple = ("nominal", "sustained_wind",
+                             "payload_multi", "impact")
+    scenario_probs: tuple = (0.10, 0.30, 0.30, 0.30)
     # flight patterns (NO 'aggressive': high-G maneuvers break the 1st-order
     # Taylor linearization the FIR relies on — out of scope by design).
     flight_patterns: tuple = ("helical", "figure8", "waypoint")
@@ -455,6 +461,20 @@ class Config:
     # sag is <= 0.81 m, inside that clearance.
     mass_impulse_z: tuple = (0.3, 0.6)         # downward velocity impulse [m/s] at coupling
     mass_impulse_xy: tuple = (0.15, 0.35)      # lateral velocity impulse [m/s]
+
+    # ── DK collision project (2026-08-20) ──────────────────────────────
+    # 수평 충격: 임펄스 J[N·s]를 duration 동안 일정 힘(F=J/dur)으로 인가.
+    # 가제보 EntityWrench(메시지당 1스텝)와 달리 Isaac 은 창 동안 매 물리
+    # 스텝 연속 인가하므로 세기는 임펄스로 정의한다 (Δv ≈ J/1.5 kg).
+    impact_count_range: tuple = (1, 3)         # 궤적당 충격 횟수
+    impact_impulse_range: tuple = (1.0, 6.0)   # [N·s] → Δv 약 0.7~4 m/s
+    impact_duration_s: float = 0.15            # 충격 지속시간 [s]
+    impact_gap_s: float = 5.0                  # 충격 간 최소 간격 [s]
+    # 누적 페이로드 블록 (woong payload_injector 의 5단계 질량과 동일).
+    payload_event_count_range: tuple = (1, 3)  # 궤적당 부착 이벤트 수
+    payload_masses: tuple = (0.10, 0.20, 0.35, 0.50, 0.70)   # [kg]
+    payload_attach_speed: float = 2.5          # 블록 낙하 접촉속도 [m/s]
+    #   → 부착 순간 Δv_z = m_block*attach_speed/총질량 하강 임펄스
     payload_wind_speed: float = 0.0            # [m/s] coincident wind gust over the
     # payload window. 0 = DISABLED (option A, 2026-07-16): payload is a pure mass
     # pickup. The paper reports 3D RMSE, and z growth from the added mass already

@@ -368,6 +368,12 @@ class Commander(Node):
             d.append(f"gust {g['speed']:.1f} m/s @ {g['start_s']:.1f}s+{g['duration_s']:.1f}s")
         for tb in sc.get("turbulence", []):
             d.append(f"turb x{tb['boost']:.1f} @ {tb['start_s']:.1f}s+{tb['duration_s']:.1f}s")
+        for im in sc.get("impacts", []):
+            import math as _math
+            d.append(f"impact {im['impulse_ns']:.1f} N·s "
+                     f"@ {im['start_s']:.1f}s, {_math.degrees(im['dir_rad']):.0f}°")
+        for ev in sc.get("payload_events", []):
+            d.append(f"payload +{ev['mass']:.2f} kg @ {ev['start_s']:.1f}s")
         return "; ".join(d) if d else "clean (no disturbance)"
 
     def _active_flags(self, t):
@@ -390,6 +396,11 @@ class Commander(Node):
         for i, tb in enumerate(sc.get("turbulence", [])):
             f[f"TURB{i} x{tb['boost']:.1f}"] = \
                 tb["start_s"] <= t <= tb["start_s"] + tb["duration_s"]
+        for i, im in enumerate(sc.get("impacts", [])):
+            f[f"IMPACT{i} {im['impulse_ns']:.1f}N·s"] = \
+                im["start_s"] <= t <= im["start_s"] + im["duration_s"] + 1.0
+        for i, ev in enumerate(sc.get("payload_events", [])):
+            f[f"BLOCK{i} +{ev['mass']:.2f}kg"] = t >= ev["start_s"]
         return f
 
     # ────────────────────────────── state machine (50 Hz)

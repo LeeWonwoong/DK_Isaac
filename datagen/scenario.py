@@ -50,6 +50,7 @@ def sample_scenario(cfg, rng: np.random.Generator, heldout: bool = False,
           "seed": int(rng.integers(0, 2 ** 31 - 1)),
           "mass": None, "gusts": [], "sustained": None, "dropouts": [],
           "nlos_burst": [], "turbulence": [], "cm_regime": [],
+          "impacts": [], "payload_events": [],
           "heldout": bool(heldout)}
     if "turb" in _plan_extra:
         sc["ambient_turb_std"] = float(_plan_extra["turb"])
@@ -160,6 +161,44 @@ def sample_scenario(cfg, rng: np.random.Generator, heldout: bool = False,
             mode = "dynamic" if mode == "calm" else "calm"
         return segs
 
+    def _impacts():
+        """수평 충격 (DK collision project): 임펄스 J[N·s]를 duration 동안
+        일정 힘으로 인가. 방향은 world XY 평면 균등 샘플 (다방향 요구)."""
+        lo, hi = getattr(cfg, "impact_count_range", (1, 3))
+        n = int(rng.integers(lo, hi + 1))
+        d = float(getattr(cfg, "impact_duration_s", 0.15))
+        gap = float(getattr(cfg, "impact_gap_s", 5.0))
+        jr = getattr(cfg, "impact_impulse_range", (1.0, 6.0))
+        out, t0 = [], 0.15 * dur
+        for _ in range(n):
+            hi_t = 0.88 * dur - d
+            if t0 > hi_t:
+                break
+            start = float(rng.uniform(t0, max(t0 + 0.1, hi_t)))
+            out.append({"start_s": start, "duration_s": d,
+                        "impulse_ns": float(rng.uniform(*jr)),
+                        "dir_rad": float(rng.uniform(0, 2 * np.pi))})
+            t0 = start + d + gap
+        return out
+
+    def _payload_events():
+        """누적 페이로드 블록 (woong payload_injector 프로토콜): 궤적 안에서
+        여러 번, 각기 다른 무게의 블록이 부착돼 총질량이 계단식으로 는다.
+        블록은 궤적이 끝날 때까지 유지된다 (release 없음)."""
+        lo, hi = getattr(cfg, "payload_event_count_range", (1, 3))
+        n = int(rng.integers(lo, hi + 1))
+        masses = getattr(cfg, "payload_masses", (0.10, 0.20, 0.35, 0.50, 0.70))
+        out, t0 = [], 0.15 * dur
+        for _ in range(n):
+            hi_t = 0.80 * dur
+            if t0 > hi_t:
+                break
+            start = float(rng.uniform(t0, max(t0 + 0.1, hi_t)))
+            out.append({"start_s": start,
+                        "mass": float(rng.choice(masses))})
+            t0 = start + 5.0
+        return out
+
     def _gusts():
         n = int(rng.integers(cfg.gust_count_range[0], cfg.gust_count_range[1] + 1))
         out, t0 = [], 0.15 * dur
@@ -262,6 +301,10 @@ def sample_scenario(cfg, rng: np.random.Generator, heldout: bool = False,
         sc["turbulence"] = _turbulence()
     elif stype == "tag_commonmode":
         sc["cm_regime"] = _cm_regime()
+    elif stype == "impact":
+        sc["impacts"] = _impacts()
+    elif stype == "payload_multi":
+        sc["payload_events"] = _payload_events()
     elif stype == "mixed":
         sc["mass"] = _mass()
         sc["gusts"] = _gusts()
@@ -302,4 +345,9 @@ def disturbance_intervals(sc: dict):
         if seg.get("mode") == "dynamic":
             out.append((seg["start_s"], seg["start_s"] + seg["duration_s"],
                         "tag_commonmode"))
+    for im in sc.get("impacts", []):
+        out.append((im["start_s"], im["start_s"] + im["duration_s"], "impact"))
+    for ev in sc.get("payload_events", []):
+        # 부착 후 유지되므로 과도응답 구간(~3 s)만 표시
+        out.append((ev["start_s"], ev["start_s"] + 3.0, "payload_attach"))
     return out

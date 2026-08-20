@@ -1,18 +1,25 @@
 {
-  "C_thrust": 24.42,
-  "C_torque_xy": 0.26503084718437875,
-  "C_torque_z": 3.654670974167891,
+  "C_thrust": 40.3,
+  "C_torque_xy": 3.1804,
+  "C_torque_z": 1.378,
   "drag": [
-    0.3651369999582411,
-    0.3443573500982179,
-    0.3185675208690832
+    0.35,
+    0.4,
+    0.0
   ],
   "drone": {
-    "mass": 1.372,
+    "mass": 1.34,
     "g": 9.81,
-    "Ixx": 0.02663,
-    "Iyy": 0.02663,
-    "Izz": 0.05049
+    "Ixx": 0.016896,
+    "Iyy": 0.02,
+    "Izz": 0.036896
   },
-  "note": "SysId via OLS with Zero-phase filtering (Gravity bug fixed). v19 (2026-07-29): C_thrust 22.824745 -> 24.42. The Iris USD carries rotor0-3 as separate RigidBody prims without a MassAPI, so PhysX gives them their own mass, while run_datagen._set_mass() writes /World/quadrotor/body only -- true flying mass ~1.49 kg vs the model's 1.372 kg, leaving a constant +0.835 N (6.2% of hover thrust) vertical residual bias. Fitted on v17 nominal trajectories; see audit_calib/README.md. C_torque_xy / C_torque_z deliberately UNCHANGED (fixing the torque gain alone would amplify the uncorrected thrust-torque coupling bias -- README sec.2). v17 value backed up at v19/calibration_v17_backup.json."
+  "note": "2026-07-28 총질량 1.372kg 정합 + 로터각속도 기반 재캘리브레이션(fit_static_from_rotor.py, fc=5Hz) + 오일러 ENU→NED 프레임 수정. drag 는 실측 [0.499,0.299] corr-1.00 = Pegasus LinearDrag([0.50,0.30,0.0]) 설정값. C_torque 는 drone.I 와 짝 — I 변경 시 재적합 필수. 검증: hover/cruise 편향≈0 (waypoint/circle/figure8/aggressive 4패턴). 추력-토크 결합항은 의도적으로 미포함(sim2real): 실기에선 페이로드마다 달라 맞출 수 없는 항이라 sim에서도 보정하지 않고 모델오차로 남긴다. 필요시 validate_by_regime.py --fit-coupling --write 로 복원. || 2026-07-29: torque_thrust_coupling 복원. 미포함 시 PX4 트림 토크를 UKF 가 실제 토크로 오해해 평시 ω̇y −3.24 rad/s² 를 예측 → 약한 자이로 칼만이득(0.041)에 증폭돼 정상상태 잔차 2.07 rad/s → nis_g_raw 바닥 2.87 의 96% 를 차지했다. 07-28 의 '기여 ≈0.018' 추정은 구 C_torque(14배 작음) 기준이라 약 160배 과소평가였다. 실기에서도 호버 트림 토크로 측정 가능하므로 (SIM2REAL_DATA_SPEC §5.1 A1) sim 에서만 빼둘 명분이 없다. || 2026-08-05: 실기 AUW 저울 실측 1.326kg 확정 → drone.mass 1.372→1.326, 관성 전부 ×(1.326/1.372)=0.966472 (Ixx 0.02954699→0.02855635, Iyy 0.02648359→0.02559566, Izz 0.05335915→0.05157014). 백업 calibration.json.bak_m1372. ⚠ 아직 미반영: C_thrust 는 질량이 줄어 호버점이 0.52739→0.51678 로 이동했으므로 재적합 대상(해석 추정 25.58→25.23, -1.37%). C_torque/drag 도 재검증 필요. run_calib_mass.sh → fit_static_from_rotor.py → validate_by_regime.py 순으로 재캘리브할 것. || 2026-08-12: drag [0.50,0.30,0.0] → [0.35,0.40,0.0] **잠정** 반영. 실기 F4(log28) 등속법 실측 x 0.352 / y 0.397 (절편포함 0.342/0.399, 레그균형 ±0.05 → 바람 오염 작음). 구 [0.50,0.30] 은 Pegasus Iris 기본값으로 실기 검증된 적 없음(07-28 '실측 일치'는 sim 이 sim 을 확인한 것). 실기는 거의 등방(x/y=0.88)인데 구 값은 비등방 방향이 반대였다. ⚠ x 는 가속법[3b]과 2배 갈림(0.352 vs 0.176) → 미확정. R² 0.12~0.21 로 낮다(SNR 지배). 무풍일 고속 재측정 필요: MPC_XY_VEL_MAX 임시 3.0 + f3_drag --v 2.5 --leg 4 --reps 3. 백업 calibration.json.bak_pre_drag_0812. || 2026-08-12 ②: torque_thrust_coupling 을 **실기 실측**으로 교체. [-0.0012082485765556811, 0.006209249861084686, 0.00012653925162054575] → [+0.00182, +0.01210, -0.00195] N·m/N. 근거: 08-12 실기 11개 비행의 호버 트림 토크(저속·공중 구간 평균) → K = τ_norm·C_torque / (u_hover·C_thrust). 중앙 [-0.00182,-0.01210,+0.00195], 표준편차 [0.00053,0.00171,0.00100] — 피치 변동 14% 로 안정. ★ 부호 규약: K 는 **기하 토크**(추력 오프셋이 만드는 상시 토크)이고, PX4 트림은 그것을 상쇄하는 반대부호 명령이다. 따라서 K = −τ_trim·C_torque/(u_hover·C_thrust). 구 sim 값 +0.0062 와 같은 부호이며 실기는 약 2배 크다(+0.0121) (실측 평시 피치 잔차 2.2~2.7 rad/s, 실제 각속도는 0.05~0.1).  || 2026-08-12 ③: C_torque_z 4.41 → 1.378. 근거: 실기 오토튠(log22) 물리게인 Σb/dt = 37.3 rad/s²/unit × Izz 0.036896. 구 4.41 은 sim 로터로그 출신(spin-up 반작용 오염으로 doc 이 이미 신뢰불가 flag) → UKF yaw G 가 119.5 로 3.2배 과대였다. 실기 2세션 교차: 08-06 34.1 / 08-12 37.3 (9% 차). ⚠ 잠정 — 오토튠 yaw maxVar 57 미수렴, ±20%. 실내 무풍 오토튠(--amp 1.5)으로 3번째 측정 후 확정할 것. 백업 .bak_pre_coupling_ctz_0812.",
+  "C_torque_x": 3.2609,
+  "C_torque_y": 3.1,
+  "torque_thrust_coupling": [
+    0.00182,
+    0.0121,
+    -0.00195
+  ]
 }

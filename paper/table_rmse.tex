@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\caption{Position RMSE over the 2--40\,s evaluation window (m), averaged over the three flight patterns of each scenario. The FME baseline uses the fixed horizon $N{=}13$; the Kalman filters use $Q=0.003I_{12}$ (EKF) / $Q=0.0015I_{12}$ (UKF) in nominal flight and $Q=0.00165$ / $0.00245$ under disturbance, with measurement noise scaled by 1.2/1.23 (EKF) and 0.9/0.94 (UKF) (nominal/disturbance). Bold: best.}
+\label{tab:rmse}
+\begin{tabular}{lcccc}
+\hline
+Scenario & EKF & UKF & FME & DRLA-FME \\
+\hline
+Nominal & 0.155 & 0.149 & 0.142 & \textbf{0.131} \\
+Wind & 0.280 & 0.246 & 0.209 & \textbf{0.170} \\
+Payload & 0.419 & 0.311 & 0.242 & \textbf{0.165} \\
+\hline
+Average & 0.285 & 0.236 & 0.198 & \textbf{0.155} \\
+\hline
+\end{tabular}
+\end{table}

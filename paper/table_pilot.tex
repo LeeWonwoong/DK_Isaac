@@ -1,0 +1,29 @@
+% Pilot-protocol RMSE. Generated 2026-07-30 from
+%   python3 tools/eval_manual.py --data_dir data/pilot_{hair,mass_rect} \
+%       --ckpt model/ckpt.pt --no-per-traj --paired-seed --seed {1..5}
+% Mean over ALL flights of the set (21 wind / 20 payload) and over 5 noise
+% seeds; +- is the spread over the seeds.
+\begin{table}[t]
+\centering
+\caption{Position RMSE (m) on the pilot-protocol flights: 21 hairpin flights
+under a 13.5\,m/s sustained wind (6.28--10.29\,s) and 20 rectangle flights
+under a $+70\,\%$ payload step (7.20--11.70\,s). Each entry is the mean over
+all flights of the set and over five measurement-noise seeds ($\pm$ spread
+over seeds). ``Disturbance'' restricts the RMSE to the disturbed window; the
+Kalman filters use $Q=0.0011I_{12}$ (EKF) / $Q=0.00135I_{12}$ (UKF) there.
+Bold: best.}
+\label{tab:rmse_pilot}
+\begin{tabular}{llcccc}
+\hline
+Scenario & Window & EKF & UKF & FME & DRLA-FME \\
+\hline
+\multirow{2}{*}{Wind (21 flights)}
+  & Full        & 0.264 & 0.229 & 0.209 & \textbf{0.165} \\
+  & Disturbance & 0.387 & 0.316 & 0.303 & \textbf{0.214} \\
+\hline
+\multirow{2}{*}{Payload (20 flights)}
+  & Full        & 0.346 & 0.265 & 0.240 & \textbf{0.175} \\
+  & Disturbance & 0.515 & 0.375 & 0.357 & \textbf{0.219} \\
+\hline
+\end{tabular}
+\end{table}

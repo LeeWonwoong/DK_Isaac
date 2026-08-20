@@ -1,0 +1,65 @@
+{
+ "scenario": {
+  "type": "sustained_wind",
+  "pattern": "figure8",
+  "duration_s": 50.0,
+  "seed": 1190961760,
+  "mass": null,
+  "gusts": [],
+  "sustained": [
+   {
+    "speed": 12.0,
+    "vert_ratio": 0.2154289492067548,
+    "dir_rad": 1.1693705988362009,
+    "start_s": 10.0,
+    "duration_s": 7.0,
+    "mod_amp": 0.125,
+    "mod_period": 3.0,
+    "mod_phase": 0.0,
+    "ramp_s": 0.0
+   },
+   {
+    "speed": 12.0,
+    "vert_ratio": 0.2154289492067548,
+    "dir_rad": 1.1693705988362009,
+    "start_s": 26.0,
+    "duration_s": 7.0,
+    "mod_amp": 0.125,
+    "mod_period": 3.0,
+    "mod_phase": 0.0,
+    "ramp_s": 0.0
+   }
+  ],
+  "dropouts": [],
+  "nlos_burst": [],
+  "turbulence": [],
+  "cm_regime": [],
+  "heldout": true,
+  "ambient_turb_std": 0.5,
+  "traj_id": 4,
+  "split": "heldout"
+ },
+ "consts": {
+  "mass_nominal": 1.372,
+  "dt": 0.02,
+  "source": "isaac_pegasus_px4",
+  "calibration": {
+   "C_thrust": 24.42,
+   "C_torque_xy": 0.26503084718437875,
+   "C_torque_z": 3.654670974167891,
+   "drag": [
+    0.3651369999582411,
+    0.3443573500982179,
+    0.3185675208690832
+   ],
+   "drone": {
+    "mass": 1.372,
+    "g": 9.81,
+    "Ixx": 0.02663,
+    "Iyy": 0.02663,
+    "Izz": 0.05049
+   },
+   "note": "SysId via OLS with Zero-phase filtering (Gravity bug fixed). v19 (2026-07-29): C_thrust 22.824745 -> 24.42. The Iris USD carries rotor0-3 as separate RigidBody prims without a MassAPI, so PhysX gives them their own mass, while run_datagen._set_mass() writes /World/quadrotor/body only -- true flying mass ~1.49 kg vs the model's 1.372 kg, leaving a constant +0.835 N (6.2% of hover thrust) vertical residual bias. Fitted on v17 nominal trajectories; see audit_calib/README.md. C_torque_xy / C_torque_z deliberately UNCHANGED (fixing the torque gain alone would amplify the uncorrected thrust-torque coupling bias -- README sec.2). v17 value backed up at v19/calibration_v17_backup.json."
+  }
+ }
+}

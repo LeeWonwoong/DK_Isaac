@@ -3,10 +3,16 @@
 # datagen/launch_pilot.sh — 파일럿 프로토콜 데이터 생성 (offboard + 사람 느낌)
 #
 #   ./datagen/launch_pilot.sh <protocol> [n_traj] [out_dir] [speed]
-#   예)  ./datagen/launch_pilot.sh helix   6 data_pilot_helix   2.0
-#        ./datagen/launch_pilot.sh diag    6 data_pilot_diag    2.0
-#        ./datagen/launch_pilot.sh uturn   6 data_pilot_uturn   2.0
-#        ./datagen/launch_pilot.sh payload 6 data_pilot_payload 2.0
+#
+#   protocol 목록은 datagen/pilot.py 의 PROTOCOLS 가 단일 출처다:
+#     hairwind rectmass hairmass rectwind rectlong rect34
+#     uarc uarcmass uturn diag helixwind helix payload
+#
+#   논문에 쓴 두 세트 (파라미터는 data/pilot_*/heldout/meta_*.json 에 기록됨):
+#     WIND=13.5 WIND_VERT=0.26 AMBIENT=0.1 PILOT_SEED=7 \
+#       ./datagen/launch_pilot.sh hairwind 21 data_pilot_hair      2.0
+#     MASS=0.70 AMBIENT=0.1 PILOT_SEED=7 \
+#       ./datagen/launch_pilot.sh rectmass 20 data_pilot_mass_rect 2.0
 #
 # launch_datagen.sh 와 동일한 절차(엔진 백그라운드 → /gt/odometry 대기 →
 # commander 포그라운드)이며, commander 에 --protocol 을 넘기는 점만 다르다.
@@ -15,8 +21,8 @@
 #   helix 16s). rlenv/dataset.py 는 한 폴더의 궤적을 하나의 텐서로 쌓으므로
 #   프로토콜별로 OUT 디렉터리를 반드시 분리할 것.
 #
-# 파일럿 노이즈 세기는 환경변수로 조절한다 (기본값 = tools/pilot_preview.py
-# 로 학습 분포에 맞춰둔 값):
+# 파일럿 노이즈 세기는 환경변수로 조절한다 (기본값 = 학습 분포에 맞춰 튜닝해
+# 둔 값. 논문 두 세트가 이 기본값 그대로다):
 #   PILOT_SIGMA=0.20  수평 표류 std [m] (자세 채널 대비를 지키는 상한)
 #   PILOT_TAU=2.0     표류 상관시간 [s]
 #   PILOT_DEADBAND=0.45 수정 펄스 발사 문턱 [m] — 크게 하면 직선이 덜 꺾인다
@@ -30,16 +36,15 @@
 #   WIND=11.0         sustained wind 속도 [m/s] (diag/uturn)
 #   WIND_VERT=0.38    돌풍의 수직(상승기류) 비중 — 올리면 z 오차가 커지되
 #                     수평 경로는 안 밀린다
-#   AMBIENT=0.1       평상시 외풍 OU std [m/s]. v17 heldout은 0.5지만, 파일럿의
+#   AMBIENT=0.1       평상시 외풍 OU std [m/s]. heldout은 0.5지만, 파일럿의
 #                     상시 수정 동작이 그 자리를 대신 채운다 — 총 '평온 구간
-#                     여기(excitation)'를 학습셋과 맞추는 것이 목적이므로
-#                     tools/calib_obs_scale.py 의 att 비율이 1.0 근처인지로
-#                     검증할 것 (0.5로 두면 1.41 = 정책이 상시 경보 상태)
+#                     여기(excitation)'를 학습셋과 맞추는 것이 목적이다.
+#                     (0.5로 두면 자세 채널 여기가 1.41배 = 정책이 상시 경보 상태)
 #   MASS=0.70         payload 질량 증가율 (payload)
 # ═══════════════════════════════════════════════════════════════════════
 set -o pipefail
 
-PROTO=${1:?"protocol 필요: diag | uturn | payload | helix"}
+PROTO=${1:?"protocol 필요 — 목록은 datagen/pilot.py 의 PROTOCOLS"}
 N=${2:-6}
 OUT=${3:-data_pilot_$PROTO}
 SPEED=${4:-2.0}
@@ -127,9 +132,9 @@ done
 kill "$ENGINE_PID" 2>/dev/null; wait "$ENGINE_PID" 2>/dev/null
 
 echo "[launch] ✓ 완료 — 데이터: $OUT/heldout/  로그: $LOGDIR"
-echo "[launch] 다음:"
-echo "  python3 tools/calib_obs_scale.py --data_dir $OUT --seeds 1,2,3   # att 비율 1.0 목표"
+echo "[launch] 다음 (자세한 건 COMMANDS.md §3-B / §4):"
 echo "  python3 tools/check_dataset.py --data_dir $OUT --split heldout"
-echo "  python3 tools/pilot_preview.py --ref $OUT --protocol $PROTO   # 분포 확인"
-echo "  python3 tools/eval_manual.py  --data_dir $OUT --ckpt results/v17/ckpt.pt --outdir figs_pilot_$PROTO"
-echo "  python3 tools/plot_traj3d.py  --data_dir $OUT --ckpt results/v17/ckpt.pt --traj 0 --outdir figs_pilot_$PROTO"
+echo "  python3 tools/eval_manual.py --data_dir $OUT --ckpt model/ckpt.pt --outdir figs_pilot_$PROTO"
+echo "  python3 tools/plot_traj3d.py --data_dir $OUT --ckpt model/ckpt.pt --traj 0 --outdir figs_pilot_$PROTO"
+echo "  # ⚠ tools/_common.py 의 PILOT_SETS 는 디렉터리 basename 으로 조회한다 —"
+echo "  #   새 이름을 쓰려면 그 키도 함께 추가할 것 (안 하면 heldout 기본값으로 조용히 떨어짐)"

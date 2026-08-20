@@ -94,6 +94,9 @@ AdaptiveFIR_SAC/
 
 ## 재현
 
+모든 실행 경로(데이터 생성 3갈래 포함)의 상세 명령은
+**[COMMANDS.md](COMMANDS.md)** 에 정리해 두었다.
+
 ```bash
 pip install -r requirements.txt
 
@@ -118,13 +121,24 @@ Isaac Sim 은 필요 없다 — `data/` 와 `model/ckpt.pt` 만 읽는다.
 ### 재학습 / 데이터 재생성
 
 ```bash
-python train.py --data_dir data --total_steps 50000 --outdir results/new
-python evaluate.py --data_dir data --ckpt results/new/ckpt.pt
+python3 train.py --data_dir data --total_steps 50000 --outdir results/new
+python3 evaluate.py --data_dir data --ckpt results/new/ckpt.pt
+```
 
-# Isaac Sim 데이터 생성 (2터미널)
-ISAACSIM_PYTHON datagen/run_datagen.py --headless 1 --out data_raw   # T1
-python datagen/commander.py --n_train 60 --n_heldout 9               # T2
-python tools/check_dataset.py --data_dir data_raw                    # QC
+Isaac Sim 데이터 생성은 **세 갈래**이고 각각 런처가 따로 있다. 상세는
+[COMMANDS.md §3](COMMANDS.md#3-데이터-생성).
+
+| | 방식 | 런처 | 논문 데이터 |
+|---|---|---|---|
+| A | 자동 offboard | `datagen/launch_datagen.sh` | `data/train`, `data/heldout` |
+| B | pilot 프로토콜 (offboard + 사람 조종 특성 주입) | `datagen/launch_pilot.sh` | `data/pilot_hair`, `data/pilot_mass_rect` |
+| C | 수동 조종 (QGC 조이스틱 실조종) | `datagen/launch_manual.sh` | 미사용 |
+
+```bash
+bash datagen/launch_datagen.sh 60 9 data_new 2.0          # A
+bash datagen/launch_pilot.sh hairwind 21 data_pilot 2.0   # B
+bash datagen/launch_manual.sh data_manual wind            # C
+python3 tools/check_dataset.py --data_dir data_new --split heldout
 ```
 
 ---

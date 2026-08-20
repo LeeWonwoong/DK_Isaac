@@ -207,7 +207,7 @@ def main():
     ap.add_argument("--obs-scale", dest="obs_scale", default="",
                     help="comma triple overriding cfg.obs_group_scale, i.e. "
                          "the sigma_bar recalibrated on THIS session's calm "
-                         "flight (see tools/calib_obs_scale.py). The paper "
+                         "flight. The paper "
                          "defines sigma_bar as measured once on nominal "
                          "flight, so a manually piloted session -- whose calm "
                          "innovation floor is raised by stick activity -- is "

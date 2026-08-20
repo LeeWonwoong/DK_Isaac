@@ -46,8 +46,10 @@ policy keys on from 2.55x (scripted held-out) to 1.35x -- and the adapted
 horizon then only fell 1.4 counts inside the window instead of 5.2. Turning
 sigma down moves the set back toward the training distribution (0.20 lands
 tilt at 3.9 deg vs the scripted 4.4) at the cost of how "hand-flown" the path
-reads. 0.20 is the current compromise; re-check with tools/calib_obs_scale.py
-after any change.
+reads. 0.20 is the current compromise. The calibration helper that produced it
+(tools/calib_obs_scale.py) was removed with the exploratory tooling; after
+any change, re-check the attitude-channel excitation ratio against nominal
+flight (target ~1.0) before trusting the set.
 
 The commanded velocity is taken from the lag filter itself, so the (p, v)
 pair handed to TrajectorySetpoint stays self-consistent -- PX4 uses v as

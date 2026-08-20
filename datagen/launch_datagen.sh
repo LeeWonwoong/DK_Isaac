@@ -94,4 +94,5 @@ done
 kill "$ENGINE_PID" 2>/dev/null; wait "$ENGINE_PID" 2>/dev/null
 
 echo "[launch] ✓ 완료 — 데이터: $OUT/{train,heldout}/  로그: $LOGDIR"
-echo "[launch] 다음: STAGE B 게이트 → python3 -m tools.adapt_signal --data $OUT"
+echo "[launch] 다음: python3 tools/check_dataset.py --data_dir $OUT --split heldout"
+echo "[launch]       (자세한 건 COMMANDS.md §3-A / §4)"

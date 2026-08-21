@@ -6,6 +6,9 @@ Isaac Sim + Pegasus + PX4(SITL) 위에서 드론을 **오프보드 자동** 또�
 **외란 참값 d_k** 를 `.mat` 로 저장한다. 학습은 저장된 `.mat` 기반으로
 별도 수행한다.
 
+**실행 순서는 [RUNBOOK.md](RUNBOOK.md)** (오프보드 자동 수집 / 수동 조종 +
+주행 중 상황 발생 + 저장), 옵션 사전은 [COMMANDS.md](COMMANDS.md).
+
 가제보 워크플로(woong: virtual_uwb_publisher / force_injector /
 payload_injector / sim_logger_unified)를 Isaac 으로 이식한 것이다.
 가제보 전용 메커니즘(`gz topic` EntityWrench, Breadcrumbs)만

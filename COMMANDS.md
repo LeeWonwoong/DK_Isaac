@@ -1,6 +1,8 @@
 # COMMANDS — 실행 명령어 모음
 
 모든 명령은 **저장소 루트**(`~/projects/DK_Isaac`)에서 실행한다.
+**처음이거나 순서가 헷갈리면 [RUNBOOK.md](RUNBOOK.md) 를 먼저 볼 것** —
+이 문서는 옵션 사전이고, RUNBOOK 은 단계별 실행 순서다.
 개요·스키마·정합 상세는 [README.md](README.md).
 
 ---

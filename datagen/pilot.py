@@ -222,14 +222,14 @@ PROTOCOLS = _fill_windows(PROTOCOLS)
 
 def _ref_pos(pattern, t):
     """Reference position at t (centre 5,5,1.5) -- used to aim the gust."""
-    from rlenv.synth import _ref
+    from datagen.patterns import _ref
     return np.asarray(_ref(pattern, float(t), c=np.array([5.0, 5.0, 1.5]))[0],
                       float)
 
 
 def _leg_heading(pattern, t_mid):
     """Heading [rad] of the path at t_mid -- used to aim a crosswind."""
-    from rlenv.synth import _ref
+    from datagen.patterns import _ref
     c = np.array([5.0, 5.0, 1.5])
     _, v, yaw = _ref(pattern, float(t_mid), c=c)
     if float(np.linalg.norm(v[:2])) > 1e-3:

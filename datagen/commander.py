@@ -50,7 +50,7 @@ from config import Config                                # noqa: E402
 from datagen.scenario import sample_scenario             # noqa: E402
 from datagen.pilot import (PROTOCOLS, PilotModel,        # noqa: E402
                            build_scenario as build_pilot_scenario)
-from rlenv.synth import _ref                             # noqa: E402  (shared patterns)
+from datagen.patterns import _ref                        # noqa: E402  (shared patterns)
 
 
 def enu_to_ned(p_enu, v_enu=None, yaw_enu=0.0):

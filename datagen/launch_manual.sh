@@ -15,9 +15,10 @@
 #
 # 절차 (엔진 부팅 후 안내 출력됨):
 #   1. QGroundControl 실행 → PX4 SITL 자동 연결(UDP)
-#   2. QGC 조이스틱 설정 (datagen/MANUAL_FLIGHT.md 참고)
+#   2. QGC 조이스틱 설정 (README.md §5-0 참고)
 #   3. Position 모드로 이륙 → 고도 0.5 m 넘으면 자동으로 기록 시작
-#   4. 50초 비행 (외란 창 상태가 터미널에 실시간 표시됨)
+#   4. 비행 (기본 wind 8 s / mass·nominal 15 s, --duration 으로 변경)
+#      외란 창 상태가 터미널에 실시간 표시됨
 #   5. 자동 저장 → y 입력 시 다음 궤적 반복
 #
 # 주의: 수동 조종이므로 --speed 는 1.0 을 강력 권장 (RTF>1 이면 사람 반응이

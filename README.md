@@ -11,10 +11,9 @@ d_k** 를 `.mat` 으로 저장한다.
 ROS 토픽 → 엔진 실물리 조작으로 대체됐고, truth 토픽과 `.mat` 스키마는
 호환을 유지한다.
 
-문서는 셋이다. **이 README 가 전체 레퍼런스**(명령어 · 시나리오 · 각 코드
-역할 · 인젝터)이고, [RUNBOOK.md](RUNBOOK.md) 는 순서만 따라가는 체크리스트,
-[datagen/MANUAL_FLIGHT.md](datagen/MANUAL_FLIGHT.md) 는 조종기/QGC 설정과
-비행 안무다.
+**이 README 가 전체 레퍼런스**(명령어 · 시나리오 · 각 코드 역할 · 인젝터 ·
+조종기 설정)이고, [RUNBOOK.md](RUNBOOK.md) 는 순서만 따라가는 체크리스트,
+[COMMANDS.md](COMMANDS.md) 는 옵션 사전이다.
 
 ---
 
@@ -257,14 +256,71 @@ anchors = ((0,0,0), (0,10,2.2), (10,10,0), (10,0,2.2))    # config.py 단일 출
 
 ### 5-0. 조종기 준비 (최초 1회)
 
-1. 게임패드는 USB 연결. 실제 조종기(EdgeTX/OpenTX)는 연결 시 **"USB Joystick (HID)"** 선택 (충전 모드 아님)
-2. 인식 확인: `ls /dev/input/js*`
-3. **엔진을 먼저 띄운 뒤** QGroundControl 실행 → PX4 SITL 에 UDP 자동 연결
-4. QGC → **Vehicle Setup → Joystick** → `Enable joystick input` → **Calibrate**
-5. QGC → Parameters → `COM_RC_IN_MODE = 1` (Joystick/무RC)
-6. 비행모드 **Position** 권장 (스틱 중립 = 호버 유지)
+게임패드든 실제 조종기든 **코드 경로는 완전히 같다**. QGC 가 조이스틱 입력을
+MAVLink `MANUAL_CONTROL` 로 PX4 에 전달하고, PX4 는 그것을 RC 입력으로 처리한다.
 
-자세한 매핑·속도 캡·비행 안무는 [datagen/MANUAL_FLIGHT.md](datagen/MANUAL_FLIGHT.md).
+**A. USB 게임패드** (Xbox / PS / 로지텍 등)
+
+1. PC 에 USB 연결 → 인식 확인 `ls /dev/input/js*` (축 확인은 `jstest-gtk`)
+2. **엔진을 먼저 띄운 뒤** QGroundControl 실행 → PX4 SITL 에 UDP 자동 연결
+3. QGC → **Vehicle Setup → Joystick** → `Enable joystick input` 체크 → **Calibrate**
+   (스로틀/요/피치/롤 4축). Arm·모드 전환을 버튼에 할당해도 된다
+
+**B. 실제 조종기** (RadioMaster / FrSky Taranis / Jumper 등)
+
+1. 조종기를 USB 로 연결 → 조종기 화면에서 **"USB Joystick (HID)"** 선택
+   (EdgeTX/OpenTX 는 연결 시 모드 선택 팝업이 뜬다. 충전 모드로 잡으면 안 된다)
+2. 시뮬레이터 동글(트레이너 포트 → USB)도 OS 에는 HID 조이스틱으로 잡히므로 동일
+3. 이후는 게임패드와 같은 QGC Joystick 캘리브레이션
+
+**공통 설정**
+
+| 항목 | 값 | 이유 |
+|---|---|---|
+| `COM_RC_IN_MODE` | **1** (Joystick/무RC) | QGC → Parameters. SITL 기본값이 보통 1 |
+| 비행모드 | **Position** | 스틱 중립 = 호버 유지. Stabilized 는 난이도가 훨씬 높다 |
+| QGC Horizontal 캡 | 2.0 ~ 2.5 m/s | 풀스틱이어도 데이터 분포 안에 들어온다 |
+| QGC Vertical 캡 | 1.0 m/s | 고도 급변 방지 |
+| QGC Responsiveness | 0.6 ~ 0.8 | 낮추면 스틱이 둔해져 오히려 흔들린다 |
+
+이륙은 스로틀을 올리거나 QGC Takeoff 슬라이더를 쓴다.
+
+### 5-0-1. 화면 보조 (GUI 실행 시 자동)
+
+`launch_manual.sh` 는 기본 `HEADLESS=0` 이라 엔진이 시각 전용 가이드를
+자동으로 그린다. **충돌체가 없고 headless 실행에서는 생성조차 안 되므로
+기록되는 데이터는 완전히 동일하다.**
+
+| 표시 | 의미 |
+|---|---|
+| **초록 사각형** (바닥) | 앵커 사각형 = **넘으면 안 되는 경계** |
+| **주황 기둥 4개** | 앵커 위치. 높은 쪽 기둥의 눈금은 **초록 1.5 / 2.0 m**(권장 대역), **주황 2.5 m**(상한) |
+| **하늘색 점선 나선** | mass/nominal 회차 가이드 — 반경 2.7 m 로 반시계 1바퀴, 고도 0.5 → 2.5 m 로 상승. 매 방위를 서로 다른 고도에서 한 번씩 지나므로 경로가 겹치지 않는다 |
+| **자홍색 점선 대각선** | wind 회차 가이드 — 경계에서 1.2 m 안쪽, **SW → NE** 직선. 고도는 1.7 m 중심으로 완만한 아치 |
+| **주황색 점선 지그재그** | 대안 waypoint 코스 (평평한 z = 1.5 m). 대각선과 나란히 그려지니 둘 다 날아보고 나은 쪽을 남긴다 |
+| **흰색 퍽** | 각 경로의 **시작점** — 기록 전 여기서 호버한다 |
+| **`>` 셰브런** | 진행 **방향** |
+
+카메라는 기울어진 오버뷰로 자동 전환된다. 실패 시 뷰포트 카메라 메뉴에서
+`/World/ManualAids/OverviewCam` 을 직접 고르면 된다. 시야각 조정:
+
+```bash
+MANUAL_CAM_TILT=50 MANUAL_CAM_H=15 bash datagen/launch_manual.sh data_manual wind
+```
+
+### 5-0-2. 조종 요령
+
+* **순항 속도는 스틱 절반 ≈ 1.0~1.2 m/s.** 풀스틱은 쓰지 않는다
+* **요(왼스틱 좌우) 절대 금지** — 기수가 돌면 스틱 방향과 지도 방향이 어긋난다
+* **자세를 보정하려 하지 않는다.** 기울기는 PX4 가 계산한다. 스틱은 "속도" 명령이다
+* **외란 창 동안 밀리는 것을 허용한다.** 스틱은 1/4 정도만 유지. 학습 데이터도
+  "이동 중에 맞는" 그림이다. 압도되면 **손을 뗀다** (Position 홀드)
+* **창 동안 멈추지 않는다.** 정지하면 3D 궤적 그림에서 그 구간이 점으로 뭉친다
+* 고도는 순항 **1.5~2.0 m**, **상한 2.5 m 엄수** (앵커 평면 3 m 아래 유지 →
+  네 앵커가 거의 동일 평면이 되면 z 관측성이 무너진다)
+* 바람은 `dir 180°` = **−x(서쪽)로 민다**. 자홍색 대각선을 타면 바람과 나란해
+  좌우 보정이 거의 필요 없다. 힘들면 `--wind-speed 9` 까지 낮춰도 된다
+* 질량 회차는 픽업 순간 가라앉는다 — **스로틀로 고도만 복구하고 수평 진행은 유지**한다
 
 ### 5-1. B-Ⅰ — 시나리오 창 방식 (바람 / 질량)
 
@@ -548,6 +604,37 @@ EOF
 
 `u ALL ZERO` 는 `MicroXRCEAgent` 가 죽어 있었다는 뜻이다 — 브리지를 띄우고
 다시 수집한다.
+
+### 수동 회차 채택 게이트
+
+사람이 조종한 회차는 속도·고도·경계가 학습 데이터 대역 안에 들어와야 쓸 수
+있다. 저장한 뒤 아래를 돌려 탈락한 회차는 버리고 다시 난다.
+
+```bash
+python3 - <<'EOF'
+import glob, numpy as np
+from scipy.io import loadmat
+for f in sorted(glob.glob('data_manual/*.mat')):
+    gt = loadmat(f)['saved_gt']                 # 9xN [p(3); v(3); rpy(3)]
+    p, v = gt[0:3], gt[3:6]
+    hp = np.linalg.norm(v[:2], axis=0)          # 수평 속도
+    ok = (0.7 <= np.median(hp) <= 1.3 and hp.max() <= 2.5
+          and np.abs(v[2]).max() <= 0.6
+          and p[2].min() >= 1.2 and p[2].max() <= 2.5
+          and p[0].min() >= 1 and p[0].max() <= 9
+          and p[1].min() >= 1 and p[1].max() <= 9)
+    print(f.split('/')[-1], '채택 ✓' if ok else '탈락 ✗',
+          f"(v중앙 {np.median(hp):.2f} 최대 {hp.max():.2f}, "
+          f"z {p[2].min():.2f}~{p[2].max():.2f})")
+EOF
+```
+
+| 기준 | 값 |
+|---|---|
+| 수평 속도 | 중앙값 0.7~1.3 m/s, 최대 ≤ 2.5 m/s |
+| 수직 속도 | 최대 ≤ 0.6 m/s |
+| 고도 | 1.2 ≤ z ≤ 2.5 m |
+| 경계 | 앵커 사각형 안쪽 (x, y ∈ [1, 9] m) |
 
 ---
 

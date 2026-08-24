@@ -643,9 +643,11 @@ class DatagenApp:
                 carb.log_warn(f"[manual-aids] camera switch failed ({e}); pick "
                               f"{root}/OverviewCam in the viewport menu")
             carb.log_warn(
-                f"[manual-aids] anchor square {x0:g}-{x1:g} m | lap square "
-                f"{wx0:g}-{wx1:g} m (side {wx1 - wx0:g}) | wind line "
-                f"x {lx0:g}->{lx1:g} at y={cy:g} | cam tilt {tilt:g} deg h={hcam:g}")
+                f"[manual-aids] anchor square {x0:g}-{x1:g} m | cyan rising "
+                f"helix r={rhx:g} m about ({cx0:g},{cy0:g}) z 0.5->2.5 | "
+                f"magenta diagonal ({dx0:g},{dy0:g})->({dx1:g},{dy1:g}) | "
+                f"amber waypoint course inset {ins:g} m z={wpz:g} | "
+                f"cam tilt {tilt:g} deg h={hcam:g}")
         except Exception as e:
             carb.log_warn(f"[manual-aids] skipped: {e}")
 

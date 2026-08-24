@@ -65,7 +65,7 @@ bash datagen/launch_manual.sh data_manual wind           # 시나리오 바람 �
 bash datagen/launch_manual.sh data_manual mass 1.0 --traj_id 5
 ```
 
-QGC 실행 → 조이스틱 설정(`datagen/MANUAL_FLIGHT.md`) → Position 모드 이륙.
+QGC 실행 → 조이스틱 설정(README.md §5-0) → Position 모드 이륙.
 수동 조종이므로 **speed 1.0 고정** 권장.
 
 터미널 2~5 — 각각:

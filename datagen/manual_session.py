@@ -4,7 +4,7 @@ Pilot-in-the-loop recording session (manual flight, human on the sticks).
 
 Replaces commander.py for MANUAL flights: the human flies the vehicle through
 QGroundControl (USB gamepad or a real RC transmitter presented as a USB
-joystick -- see datagen/MANUAL_FLIGHT.md), while this node only
+joystick -- see README.md section 5), while this node only
 
   1. publishes the scenario JSON        (/datagen/scenario)
   2. detects "airborne" from /gt/odometry (or waits for Enter)

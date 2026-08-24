@@ -1,9 +1,8 @@
 # RUNBOOK — 실행 순서 (오프보드 자동 수집 / 수동 조종 + 상황 발생)
 
 이 문서는 **무엇을 어떤 순서로 실행하는가**만 다룬다.
-**전체 레퍼런스(명령어·시나리오·각 코드 역할·인젝터)는 [README.md](README.md)**,
-옵션 사전은 [COMMANDS.md](COMMANDS.md), 조종기/QGC 설정과 비행 안무는
-[datagen/MANUAL_FLIGHT.md](datagen/MANUAL_FLIGHT.md).
+**전체 레퍼런스(명령어·시나리오·각 코드 역할·인젝터·조종기 설정)는
+[README.md](README.md)**, 옵션 사전은 [COMMANDS.md](COMMANDS.md).
 
 모든 명령은 **저장소 루트**(`~/projects/DK_Isaac`)에서 실행한다.
 
@@ -188,7 +187,7 @@ python3 datagen/commander.py --n_train 30 --n_heldout 0 --alt 1.5 --cx 5 --cy 5
 5. QGC → Parameters → `COM_RC_IN_MODE = 1` (Joystick/무RC) 확인
 6. 비행모드는 **Position** 권장 (스틱 중립 = 호버 유지)
 
-자세한 매핑·속도 캡·비행 안무는 [datagen/MANUAL_FLIGHT.md](datagen/MANUAL_FLIGHT.md).
+자세한 매핑·속도 캡·화면 보조·조종 요령은 [README.md](README.md) §5-0.
 
 ---
 
